@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عداد النقاط المخصص</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        /* قسم الشعار والاسم */
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        .logo-wrapper {
+            width: 80px;
+            height: 80px;
+            border: 2px dashed var(--primary);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            overflow: hidden;
+            background: rgba(37, 99, 235, 0.1);
+        }
+        .logo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .logo-placeholder {
+            font-size: 0.8rem;
+            color: var(--primary);
+            text-align: center;
+            padding: 5px;
+        }
+        .header-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--primary);
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-align: center;
+            outline: none;
+            width: 80%;
+            max-width: 300px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+        .team-card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 24px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .team-name {
+            border: none;
+            background: rgba(255,255,255,0.05);
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+            width: 90%;
+            color: #fff;
+            outline: none;
+        }
+        .score {
+            font-size: 6rem;
+            font-weight: 800;
+            margin: 15px 0;
+            color: var(--primary);
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-plus { background: var(--primary); color: white; flex: 2; }
+        .btn-minus { background: #334155; color: #cbd5e1; flex: 1; }
+        .actions { margin-top: 40px; }
+        .btn-reset { background: #ef4444; color: white; padding: 10px 20px; font-size: 1rem; border-radius: 10px; }
+        #fileInput { display: none; }
+
+        @media (max-width: 600px) {
+            .container { grid-template-columns: 1fr; }
+            .score { font-size: 5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-container">
+    <div class="logo-wrapper" onclick="document.getElementById('fileInput').click()">
+        <img id="logoImg" src="" style="display: none;">
+        <div id="logoText" class="logo-placeholder">اضغط لرفع شعار</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" onchange="loadLogo(event)">
+    <input type="text" id="siteTitle" class="header-input" value="MSTF" oninput="save()" spellcheck="false">
+</div>
+
+<div class="container">
+    <div class="team-card">
+        <input type="text" id="name1" class="team-name" value="الفريق 1" oninput="save()">
+        <div id="score1" class="score">0</div>
+        <div class="controls">
+            <button class="btn-minus" onclick="changeScore('score1', -1)">-</button>
+            <button class="btn-plus" onclick="changeScore('score1', 1)">+</button>
+        </div>
+    </div>
+
+    <div class="team-card">
+        <input type="text" id="name2" class="team-name" value="الفريق 2" oninput="save()">
+        <div id="score2" class="score">0</div>
+        <div class="controls">
+            <button class="btn-minus" onclick="changeScore('score2', -1)">-</button>
+            <button class="btn-plus" onclick="changeScore('score2', 1)">+</button>
+        </div>
+    </div>
+</div>
+
+<div class="actions">
+    <button class="btn-reset" onclick="resetAll()">تصفير الكل</button>
+</div>
+
+<script>
+    function changeScore(id, val) {
+        const el = document.getElementById(id);
+        let curr = parseInt(el.innerText);
+        if (curr + val >= 0) {
+            el.innerText = curr + val;
+            save();
+        }
+    }
+
+    function loadLogo(event) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            const output = document.getElementById('logoImg');
+            output.src = reader.result;
+            output.style.display = 'block';
+            document.getElementById('logoText').style.display = 'none';
+            save();
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function resetAll() {
+        if(confirm('هل تريد تصفير كافة البيانات؟')) {
+            document.getElementById('score1').innerText = 0;
+            document.getElementById('score2').innerText = 0;
+            save();
+        }
+    }
+
+    function save() {
+        localStorage.setItem('mstf_logo', document.getElementById('logoImg').src);
+        localStorage.setItem('mstf_title', document.getElementById('siteTitle').value);
+        localStorage.setItem('mstf_n1', document.getElementById('name1').value);
+        localStorage.setItem('mstf_n2', document.getElementById('name2').value);
+        localStorage.setItem('mstf_s1', document.getElementById('score1').innerText);
+        localStorage.setItem('mstf_s2', document.getElementById('score2').innerText);
+    }
+
+    window.onload = () => {
+        const savedLogo = localStorage.getItem('mstf_logo');
+        if(savedLogo && savedLogo.startsWith('data:image')) {
+            const img = document.getElementById('logoImg');
+            img.src = savedLogo;
+            img.style.display = 'block';
+            document.getElementById('logoText').style.display = 'none';
+        }
+        if(localStorage.getItem('mstf_title')) document.getElementById('siteTitle').value = localStorage.getItem('mstf_title');
+        if(localStorage.getItem('mstf_n1')) document.getElementById('name1').value = localStorage.getItem('mstf_n1');
+        if(localStorage.getItem('mstf_n2')) document.getElementById('name2').value = localStorage.getItem('mstf_n2');
+        document.getElementById('score1').innerText = localStorage.getItem('mstf_s1') || 0;
+        document.getElementById('score2').innerText = localStorage.getItem('mstf_s2') || 0;
+    };
+</script>
+
+</body>
+</html>
